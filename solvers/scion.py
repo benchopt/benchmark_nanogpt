@@ -9,7 +9,7 @@ from benchmark_utils.lr_scheduler import get_lr
 from benchmark_utils.optimizers.scion_light import ScionLight
 from benchmark_utils.torch_utils import compile_step
 from benchmark_utils.distributed_tools import (
-    setup_distributed, broadcast_model
+    setup_distributed, broadcast_model, get_slurm_params
 )
 
 
@@ -30,8 +30,12 @@ class Solver(BaseSolver):
         "num_steps": [5700],
         "batch_size": [64],
         "cooldown_frac": [0.5],
-        "slurm_nodes": [2],
+        "n_gpus": [8],
     }
+
+    @property
+    def slurm_params(self):
+        return get_slurm_params(self.n_gpus)
 
     # List of packages needed to run the solver.
     requirements = []

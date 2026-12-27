@@ -2,6 +2,18 @@ import os
 import torch
 import torch.distributed as t_dist
 
+GPUS_PER_NODE = 4
+
+
+def get_slurm_params(n_gpus):
+    """SLURM config running one task per GPU, on nodes with 4 GPUs."""
+    gpus_per_node = min(n_gpus, GPUS_PER_NODE)
+    return {
+        "slurm_nodes": n_gpus // gpus_per_node,
+        "slurm_gres": f"gpu:{gpus_per_node}",
+        "slurm_ntasks_per_node": gpus_per_node,
+    }
+
 
 def setup_distributed():
 

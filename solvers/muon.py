@@ -2,7 +2,7 @@ from contextlib import nullcontext
 
 import torch
 from benchmark_utils.distributed_tools import (
-    setup_distributed, broadcast_model
+    setup_distributed, broadcast_model, get_slurm_params
 )
 from benchmark_utils.lr_scheduler import get_lr
 from benchmark_utils.optimizers.muon import Muon
@@ -27,8 +27,12 @@ class Solver(BaseSolver):
         "num_steps": [5000],
         "batch_size": [64],
         "cooldown_frac": [0.5],
-        "slurm_nodes": [2],
+        "n_gpus": [8],
     }
+
+    @property
+    def slurm_params(self):
+        return get_slurm_params(self.n_gpus)
 
     sampling_strategy = "callback"
 
