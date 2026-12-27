@@ -10,7 +10,7 @@ from benchmark_utils.optimizers.soap import SOAP
 from benchmark_utils.lr_scheduler import get_lr
 from benchmark_utils.torch_utils import compile_step
 from benchmark_utils.distributed_tools import (
-    setup_distributed, broadcast_model
+    setup_distributed, broadcast_model, get_slurm_params
 )
 
 
@@ -23,12 +23,12 @@ class Solver(BaseSolver):
         "num_steps": [5950],
         "batch_size": [64],
         "cooldown_frac": [0.3],
-        "slurm_nodes": [2],
+        "n_gpus": [8],
     }
-    slurm_params = {
-        "slurm_gres": "gpu:4",
-        "slurm_ntasks_per_node": 4,
-    }
+
+    @property
+    def slurm_params(self):
+        return get_slurm_params(self.n_gpus)
 
     sampling_strategy = "callback"
 

@@ -9,7 +9,7 @@ from tqdm.auto import tqdm
 from benchmark_utils.lr_scheduler import get_lr_trapezoidal
 from benchmark_utils.torch_utils import compile_step
 from benchmark_utils.distributed_tools import (
-    setup_distributed, broadcast_model
+    setup_distributed, broadcast_model, get_slurm_params
 )
 
 
@@ -30,9 +30,13 @@ class Solver(BaseSolver):
         'batch_size': [64],
         'warmup_iters': [256],
         'cooldown_frac': [0.5],
-        "slurm_nodes": [2],
+        "n_gpus": [8],
         "sin_init": [False],
     }
+
+    @property
+    def slurm_params(self):
+        return get_slurm_params(self.n_gpus)
 
     sampling_strategy = 'callback'
 
